@@ -1,5 +1,6 @@
 const multer = require('multer');
 const path = require('path');
+const os = require('os');
 const fs = require('fs');
 const cloudinary = require('cloudinary').v2;
 
@@ -17,7 +18,10 @@ if (useCloudinary) {
   });
 }
 
-const uploadsDir = path.join(__dirname, '..', 'uploads');
+const uploadsDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'supty-uploads')
+  : path.join(__dirname, '..', 'uploads');
+
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }

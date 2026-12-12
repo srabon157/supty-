@@ -21,8 +21,8 @@ export const AdminLoginPage: React.FC = () => {
       localStorage.setItem('supty_admin_token', res.data.token);
       navigate('/admin');
     } catch (err: any) {
-      if (!err.response || err.response.status >= 500) {
-        setError('Cannot connect to backend server. Please make sure the backend API is running.');
+      if (!err.response || err.response.status >= 500 || err.response.status === 404 || err.response.status === 405) {
+        setError('Backend API is not connected or unreachable. Please check backend deployment & MONGODB_URI.');
       } else {
         setError(err.response?.data?.message || 'Invalid username or password');
       }
