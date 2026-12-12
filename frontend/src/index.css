@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    color: #4a3548;
+    background: linear-gradient(135deg, #fff1f5 0%, #f5f3ff 45%, #e0f2fe 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}
+
+.font-serif-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 12px 40px -10px rgba(244, 114, 182, 0.18), 0 4px 16px -4px rgba(192, 132, 252, 0.12);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 32px rgba(244, 114, 182, 0.15);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #fff5f8;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f9a8d4, #d8b4fe);
+  border-radius: 9999px;
+}
