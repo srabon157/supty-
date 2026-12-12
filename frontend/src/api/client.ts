@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 export const api = axios.create({
   baseURL: `${API_BASE}/api`,
@@ -15,7 +15,7 @@ api.interceptors.request.use((config) => {
 });
 
 export function resolveImageUrl(url: string | undefined): string {
-  if (!url) return '/uploads/profile-default.jpg';
+  if (!url) return `${API_BASE}/uploads/profile-default.jpg`;
   if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
     return url;
   }

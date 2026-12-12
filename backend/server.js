@@ -15,8 +15,22 @@ const adminRoutes = require('./routes/admin');
 
 const app = express();
 
+const allowedOrigins = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map((s) => s.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 app.use(cors({
-  origin: process.env.FRONTEND_URL || '*',
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.length === 0) {
+      return callback(null, true);
+    }
+    const cleanOrigin = origin.replace(/\/+$/, '');
+    if (allowedOrigins.includes('*') || allowedOrigins.includes(cleanOrigin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
   credentials: true,
 }));
 app.use(express.json({ limit: '10mb' }));
@@ -27,7 +41,11 @@ app.use('/api/public', publicRoutes);
 app.use('/api/admin', adminRoutes);
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', message: 'Supty Portfolio API is running' });
+  res.json({
+    status: 'ok',
+    message: 'Supty Portfolio API is running',
+    dbState: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+  });
 });
 
 // Global error handler (including Multer file size / type errors)
@@ -55,11 +73,17 @@ let mongodInstance = null;
 
 async function connectDatabase() {
   const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/supty_portfolio';
+  const isLocalDefault = MONGODB_URI.includes('127.0.0.1') || MONGODB_URI.includes('localhost');
+
   try {
-    await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 3000 });
+    await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
     console.log('Connected to MongoDB');
   } catch (err) {
-    console.warn(`Local/configured MongoDB unavailable (${err.message}). Starting persistent embedded MongoDB...`);
+    if (process.env.NODE_ENV === 'production' && !isLocalDefault) {
+      console.error('Production MongoDB connection failed:', err.message);
+      throw err;
+    }
+    console.warn(`Local MongoDB unavailable (${err.message}). Starting persistent embedded MongoDB...`);
     const { MongoMemoryServer } = require('mongodb-memory-server');
     const dbPath = path.join(__dirname, 'data', 'db');
     fs.mkdirSync(dbPath, { recursive: true });
